@@ -1,0 +1,28 @@
+# Sensitive credentials
+credentials.json
+token.json
+serviceAccountKey.json
+firebase-adminsdk*.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE and system files
+.idea/
+.DS_Store
+
+# Logs and cache
+*.log
+.pytest_cache/
+
+# Redundant administrator setup script
+create_admin.py
