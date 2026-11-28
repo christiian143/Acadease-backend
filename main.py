@@ -167,6 +167,23 @@ def home():
     }
 
 
+# ================= SERVER HEALTH CHECK =================
+
+# Used by the Flutter loading screen to determine
+# whether the Acadease backend is online and responding.
+#
+# This endpoint does not require authentication
+# and does not perform any Firestore operations.
+
+@app.get("/health", tags=["System"])
+def health_check():
+
+    return {
+        "status": "ok",
+        "service": "Acadease API"
+    }
+
+
 # ================= ADMIN TEST =================
 
 @app.get("/admin/test", tags=["Admin"])
