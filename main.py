@@ -1,4 +1,3 @@
-
 from contextlib import asynccontextmanager
 from apscheduler.schedulers.background import BackgroundScheduler
 from services.appointment_reminder import check_appointment_reminders
@@ -15,6 +14,7 @@ from admin_schedule import router as admin_schedule_router
 import logging
 import time
 import uuid
+import os
 
 
 # ================= LOGGING CONFIGURATION =================
@@ -68,22 +68,37 @@ app = FastAPI(
 
 # ================= CORS CONFIGURATION =================
 
+# Local development origins
+allowed_origins = [
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://192.168.1.7:8080",
+    "http://192.168.1.3:8080",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://192.168.100.172:8080",
+    "http://0.0.0.0:8080",
+    "http://10.161.102.201:8080"
+]
+
+# Production frontend origins from environment variables.
+# Supports multiple frontend URLs separated by commas.
+
+frontend_urls = os.getenv("FRONTEND_URL", "")
+
+for url in frontend_urls.split(","):
+    url = url.strip().rstrip("/")
+
+    if url and url not in allowed_origins:
+        allowed_origins.append(url)
+
+
 # Allows the Flutter Web frontend to communicate
-# with the FastAPI backend.
+# with the FastAPI backend locally and online.
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080",
-        "http://127.0.0.1:8080",
-        "http://192.168.1.7:8080",
-        "http://192.168.1.3:8080",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://192.168.100.172:8080",
-        "http://0.0.0.0:8080",
-        "http://10.161.102.201:8080"
-    ],
+    allow_origins=allowed_origins,
     allow_origin_regex=r"^http://(localhost|127\.0\.0\.1):[0-9]+$",
     allow_credentials=False,
     allow_methods=["*"],

@@ -1,6 +1,6 @@
-
 import base64
 import os
+import json
 from email.message import EmailMessage
 
 from google.auth.transport.requests import Request
@@ -19,6 +19,34 @@ TOKEN_FILE = os.path.join(BASE_DIR, "token.json")
 
 def get_gmail_service():
     creds = None
+
+    # ================= RENDER ENVIRONMENT =================
+
+    gmail_token = os.getenv("GMAIL_TOKEN_JSON")
+
+    if gmail_token:
+        creds = Credentials.from_authorized_user_info(
+            json.loads(gmail_token),
+            SCOPES
+        )
+
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+
+        if not creds.valid:
+            raise RuntimeError(
+                "Gmail credentials are invalid or expired."
+            )
+
+        return build("gmail", "v1", credentials=creds)
+
+    # Prevent interactive authentication on Render
+    if os.getenv("RENDER") == "true":
+        raise RuntimeError(
+            "GMAIL_TOKEN_JSON is missing."
+        )
+
+    # ================= LOCAL ENVIRONMENT =================
 
     if os.path.exists(TOKEN_FILE):
         creds = Credentials.from_authorized_user_file(
@@ -40,6 +68,8 @@ def get_gmail_service():
 
     return build("gmail", "v1", credentials=creds)
 
+
+# ================= SEND EMAIL =================
 
 def send_gmail(to_email, subject, message):
     service = get_gmail_service()
