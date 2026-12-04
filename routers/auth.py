@@ -1,4 +1,3 @@
-
 import logging
 import os
 
@@ -16,7 +15,7 @@ from pydantic import BaseModel, EmailStr, Field
 from services.activity_logger import log_admin_activity
 
 from fastapi import Depends
-from security import require_admin
+from security import require_admin, get_current_user
 from datetime import datetime, timezone
 
 
@@ -68,6 +67,10 @@ class ForgotPasswordRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(min_length=1)
     new_password: str = Field(min_length=8)
+
+
+class UpdateAvatarRequest(BaseModel):
+    avatar_id: str = Field(pattern=r"^(male|female)_0[1-5]$")
 
 
 # ================= HELPERS =================
@@ -549,6 +552,7 @@ def register_student(data: StudentRegistration):
             "student_year": registered_year,
 
             "email": email,
+            "avatar_id": "",
             "registration_status": "pending_verification",
             "updated_at": firestore.SERVER_TIMESTAMP
         })
@@ -779,6 +783,7 @@ def login_student(data: StudentLogin):
         "student_year": student.get("student_year"),
 
         "email": student.get("email"),
+        "avatar_id": student.get("avatar_id", ""),
 
         # AUTHENTICATION
         "uid": uid,
@@ -953,8 +958,6 @@ def record_admin_login(
 # ================= RESTORE LOGIN SESSION =================
 
 
-from fastapi import Depends
-from security import get_current_user
 
 
 @router.get("/session")
@@ -1014,7 +1017,8 @@ def restore_session(
         "student_id": student.get("student_id"),
         "student_name": student.get("student_name"),
         "student_course": student.get("student_course"),
-        "student_year": student.get("student_year")
+        "student_year": student.get("student_year"),
+        "avatar_id": student.get("avatar_id", "")
     }
 
 
@@ -1132,3 +1136,51 @@ def change_password(
         )
     }
 
+
+# ================= UPDATE STUDENT AVATAR =================
+
+@router.patch("/avatar")
+def update_student_avatar(
+    data: UpdateAvatarRequest,
+    user: dict = Depends(get_current_user)
+):
+    uid = user["uid"]
+
+    if user.get("admin") is True:
+        raise HTTPException(status_code=403, detail="Student access required")
+
+    if user.get("email_verified") is not True:
+        raise HTTPException(status_code=403, detail="Email verification required")
+
+    try:
+        student_docs = list(
+            db.collection("students")
+            .where("uid", "==", uid)
+            .limit(1)
+            .stream()
+        )
+
+        if not student_docs:
+            raise HTTPException(status_code=403, detail="Student account not found")
+
+        student_doc = student_docs[0]
+        student = student_doc.to_dict() or {}
+
+        if student.get("registration_status") != "active":
+            raise HTTPException(status_code=403, detail="Student account is not active")
+
+        student_doc.reference.update({
+            "avatar_id": data.avatar_id,
+            "updated_at": firestore.SERVER_TIMESTAMP
+        })
+
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to update student avatar")
+        raise HTTPException(status_code=503, detail="Unable to update avatar") from None
+
+    return {
+        "message": "Avatar updated successfully",
+        "avatar_id": data.avatar_id
+    }
