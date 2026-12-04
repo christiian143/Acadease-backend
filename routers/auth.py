@@ -70,7 +70,7 @@ class ChangePasswordRequest(BaseModel):
 
 
 class UpdateAvatarRequest(BaseModel):
-    avatar_id: str = Field(pattern=r"^(male|female)_0[1-5]$")
+    avatar_id: str = Field(pattern=r"^((male|female)_0[1-5])?$")
 
 
 # ================= HELPERS =================
@@ -1181,6 +1181,11 @@ def update_student_avatar(
         raise HTTPException(status_code=503, detail="Unable to update avatar") from None
 
     return {
-        "message": "Avatar updated successfully",
+        "message": (
+            "Avatar removed successfully"
+            if data.avatar_id == ""
+            else "Avatar updated successfully"
+        ),
         "avatar_id": data.avatar_id
     }
+
