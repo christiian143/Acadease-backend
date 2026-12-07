@@ -485,7 +485,8 @@ def validate_schedule(
     if not is_operating_day(selected_date, settings):
         raise HTTPException( status_code=409, detail="Registrar is closed on the selected day",)
 
-    if disabled_data.get("disabled") is True:
+    if (
+        disabled_data.get("disabled") is True):
         raise HTTPException(
             status_code=409,
             detail="Appointments are unavailable on this date",
@@ -595,7 +596,8 @@ def get_student_email(
         if isinstance(auth_email, str) and auth_email.strip():
             return auth_email.strip()
 
-    except Exception:
+    except (
+            Exception):
         logger.exception(
             "Failed to retrieve student email "
             "from Firebase Authentication"
@@ -631,7 +633,8 @@ def send_confirmation_safely(
             result,
         )
 
-    except Exception:
+    except (
+            Exception):
         logger.exception( "Failed to send appointment confirmation")
 
 # =====================================================
@@ -707,7 +710,8 @@ def create_appointment(
 
     uid = user["uid"]
 
-    if user.get("admin") is True:
+    if (
+        user.get("admin") is True):
         raise HTTPException(status_code=403, detail="Student account required",)
 
     student_data = get_student_account(uid)
@@ -1062,7 +1066,8 @@ def get_my_appointments(
     user: dict[str, Any] = Depends(get_current_user),
 ):
 
-    if user.get("admin") is True:
+    if (
+        user.get("admin") is True):
         raise HTTPException(
             status_code=403,
             detail="Student account required",
@@ -1092,7 +1097,8 @@ def get_appointment_availability(
     user: dict[str, Any] = Depends(get_current_user),
 ):
 
-    if user.get("admin") is not True:
+    if (
+        user.get("admin") is not True):
         get_student_account(user["uid"])
 
     now = datetime.now(MANILA)
@@ -1128,7 +1134,8 @@ def get_appointment_availability(
 
     disabled_data = disabled_snapshot.to_dict() or {}
 
-    if disabled_data.get("disabled") is True:
+    if (
+        disabled_data.get("disabled") is True):
         return {
             "date": appointment_date.isoformat(),
             "disabled": True,
@@ -1168,7 +1175,8 @@ def get_appointment_availability(
 
     booked_times_by_student = []
 
-    if user.get("admin") is not True:
+    if (
+        user.get("admin") is not True):
         student_day_id = make_student_day_id(
             user["uid"],
             appointment_date,
@@ -1516,7 +1524,8 @@ def cancel_appointment(
     data: AppointmentCancellation,
     user: dict[str, Any] = Depends(get_current_user),
 ):
-    if user.get("admin") is True:
+    if (
+        user.get("admin") is True):
         raise HTTPException(
             status_code=403,
             detail="Student account required",

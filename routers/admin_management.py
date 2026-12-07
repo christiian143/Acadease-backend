@@ -257,7 +257,8 @@ def deactivate_admin(
             is_super_admin=True
         )
 
-    except Exception:
+    except (
+            Exception):
         logger.exception(
             "Account disabled but activity logging failed"
         )
@@ -321,7 +322,8 @@ def reactivate_admin(
             is_super_admin=True
         )
 
-    except Exception:
+    except (
+            Exception):
         logger.exception(
             "Account enabled but activity logging failed"
         )

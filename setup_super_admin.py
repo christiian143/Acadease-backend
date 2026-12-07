@@ -13,7 +13,8 @@ try:
 
     claims = user.custom_claims or {}
 
-    if claims.get("admin") is not True:
+    if (
+        claims.get("admin") is not True):
         print("Error: This account is not an administrator.")
 
     elif user.disabled:

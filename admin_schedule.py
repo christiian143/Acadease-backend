@@ -865,7 +865,8 @@ def save_date_office_hours(
         or {}
     )
 
-    if disabled_data.get("disabled") is True:
+    if (
+        disabled_data.get("disabled") is True):
         raise HTTPException(
             status_code=409,
             detail=(
@@ -873,9 +874,10 @@ def save_date_office_hours(
             )
         )
 
-    if disabled_data.get(
+    if (
+        disabled_data.get(
         "cancellation_processing"
-    ) is True:
+    ) is True):
         raise HTTPException(
             status_code=409,
             detail="Date closure is being processed."
@@ -1067,9 +1069,10 @@ def begin_date_closure(
 
         current = snapshot.to_dict() or {}
 
-        if current.get(
+        if (
+            current.get(
             "cancellation_processing"
-        ) is True:
+        ) is True):
             raise HTTPException(
                 status_code=409,
                 detail=(
@@ -1078,9 +1081,10 @@ def begin_date_closure(
                 )
             )
 
-        if current.get(
+        if (
+            current.get(
             "cancellation_incomplete"
-        ) is True:
+        ) is True):
             raise HTTPException(
                 status_code=409,
                 detail=(

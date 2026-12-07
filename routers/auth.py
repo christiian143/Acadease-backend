@@ -290,7 +290,8 @@ def remove_registration_reservation(
     try:
         student_ref.delete()
 
-    except Exception:
+    except (
+            Exception):
         logger.exception(
             "Failed to clean up registration reservation"
         )
@@ -842,7 +843,8 @@ def login_admin(data: AdminLogin):
 
     # STEP 3: CHECK ADMIN PRIVILEGES
 
-    if decoded_token.get("admin") is not True:
+    if (
+        decoded_token.get("admin") is not True):
         raise HTTPException(
             status_code=403,
             detail="Admin access required"
@@ -1146,10 +1148,12 @@ def update_student_avatar(
 ):
     uid = user["uid"]
 
-    if user.get("admin") is True:
+    if (
+        user.get("admin") is True):
         raise HTTPException(status_code=403, detail="Student access required")
 
-    if user.get("email_verified") is not True:
+    if (
+        user.get("email_verified") is not True):
         raise HTTPException(status_code=403, detail="Email verification required")
 
     try:

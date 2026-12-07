@@ -85,7 +85,8 @@ def send_announcement_push(
 
                     continue
 
-                if data.get("enabled") is not True:
+                if (
+                    data.get("enabled") is not True):
                     skipped_devices += 1
 
                     logger.info(
@@ -123,7 +124,8 @@ def send_announcement_push(
                     document.reference
                 )
 
-    except Exception:
+    except (
+            Exception):
         logger.exception(
             "FCM: Failed to read registered devices "
             "from Firestore."
@@ -258,13 +260,15 @@ def send_announcement_push(
                             "FCM: Removed unregistered token."
                         )
 
-                    except Exception:
+                    except (
+                            Exception):
                         logger.exception(
                             "FCM: Failed to remove "
                             "unregistered token."
                         )
 
-        except Exception:
+        except (
+                Exception):
             failed += len(batch_tokens)
 
             logger.exception(
