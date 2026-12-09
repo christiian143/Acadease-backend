@@ -1684,7 +1684,24 @@ def cancel_appointment(
                 "booked_types": updated_types,
             },
         )
+        # ==========================================
+        # CREATE CANCELLATION NOTIFICATION
+        # ==========================================
 
+        create_appointment_notification(
+            transaction=transaction,
+            appointment_id=appointment_id,
+            student_uid=uid,
+            notification_type="appointment_cancelled",
+            title="Appointment Cancelled",
+            message=(
+                f"Your appointment for "
+                f"{appointment['student_requestType']} "
+                f"on {selected_date.isoformat()} "
+                f"at {appointment_time} "
+                f"has been successfully cancelled."
+            ),
+        )
         return appointment.get("appointment_reference")
 
     reference = cancel_in_transaction(db.transaction())

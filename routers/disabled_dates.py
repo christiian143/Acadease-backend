@@ -96,6 +96,7 @@ def get_disabled_dates(
         disabled_dates.append({
             "date": data.get("date", doc.id),
             "reason": data.get("reason", ""),
+            "notes": data.get("notes", ""),
             "disabled": True
         })
 
