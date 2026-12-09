@@ -22,6 +22,7 @@ manila_timezone = ZoneInfo("Asia/Manila")
 class DisabledDateRequest(BaseModel):
     appointment_date: date
     reason: str = Field(min_length=1, max_length=300)
+    notes: str = Field(default="", max_length=1000)
 
 
 # ADMIN: DISABLE APPOINTMENT DATE
@@ -62,6 +63,7 @@ def disable_date(
             {
                 "date": date_string,
                 "reason": data.reason.strip(),
+                "notes": data.notes.strip(),
                 "disabled": True,
                 "disabled_by": admin["uid"],
                 "updated_at": firestore.SERVER_TIMESTAMP
@@ -77,7 +79,6 @@ def disable_date(
 
 
 # STUDENTS AND ADMINS: VIEW DISABLED DATES
-
 @router.get("")
 def get_disabled_dates(
     current_user: dict = Depends(get_current_user)
